@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Onboarding Karyawan & Pengajar</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 24px; }
+    .container { max-width: 720px; margin: 40px auto; background: #fff; padding: 32px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    h1 { margin-top: 0; color: #0f172a; }
+    input { width: 100%; padding: 12px; margin: 10px 0 16px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+    button { background: #2563eb; color: #fff; border: none; padding: 12px 20px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-top: 14px; background: #f8fafc; }
+    .hidden { display: none; }
+    .error { color: #dc2626; font-size: 14px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container" id="loginBox">
+    <h1>Portal Onboarding Internal</h1>
+    <p>Masukkan <strong>Kode Akses</strong> yang dikirimkan melalui email HR untuk membuka modul panduan.</p>
+    <input type="text" id="tokenInput" placeholder="Contoh: ONB-8F3A19C2" />
+    <div id="errorMsg" class="error hidden">Format kode akses tidak valid. Gunakan kode dari email HR (contoh: ONB-XXXXXXXX).</div>
+    <button onclick="verifikasiToken()">Masuk ke Portal</button>
+  </div>
+
+  <div class="container hidden" id="portalBox">
+    <h1>Selamat Datang di Portal Onboarding</h1>
+    <p>Akses terverifikasi dengan kode: <strong id="activeToken"></strong></p>
+    <div id="modulList">
+      <div class="card">
+        <h3>MOD-001 • Profil Perusahaan & Budaya Kerja</h3>
+        <p>Panduan visi, misi, nilai inti, serta etika komunikasi kerja.</p>
+      </div>
+      <div class="card">
+        <h3>MOD-002 • Standar Operasional Mengajar & Kelas</h3>
+        <p>Alur persiapan materi, pelaksanaan kelas, dan evaluasi peserta.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function verifikasiToken() {
+      const val = document.getElementById('tokenInput').value.trim().toUpperCase();
+      if (/^ONB-[A-Z0-9]{8}$/.test(val)) {
+        localStorage.setItem('onboarding_token', val);
+        tampilkanPortal(val);
+      } else {
+        document.getElementById('errorMsg').classList.remove('hidden');
+      }
+    }
+
+    function tampilkanPortal(token) {
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('portalBox').classList.remove('hidden');
+      document.getElementById('activeToken').textContent = token;
+    }
+
+    // Otomatis baca parameter ?token= dari link email n8n
+    const params = new URLSearchParams(window.location.search);
+    const urlToken = params.get('token');
+    if (urlToken) {
+      document.getElementById('tokenInput').value = urlToken;
+      verifikasiToken();
+    } else if (localStorage.getItem('onboarding_token')) {
+      tampilkanPortal(localStorage.getItem('onboarding_token'));
+    }
+  </script>
+</body>
+</html>
